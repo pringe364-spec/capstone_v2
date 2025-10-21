@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>청년 정책 전문가 AI 챗봇</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    </head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>청년 정책 AI</h1>
+                <button id="new-chat-btn" class="sidebar-button">
+                    <i class="fas fa-plus"></i> 새 채팅
+                </button>
+            </div>
+            
+            <div class="sidebar-action">
+                <button id="show-all-policies-btn" class="sidebar-button secondary">
+                    <i class="fas fa-list-ul"></i> 모든 정책 보기
+                </button>
+            </div>
+
+            <div class="saved-policies-container">
+                <div class="saved-policies-header">
+                    <h2>저장된 정책</h2>
+                    <button id="start-comparison-btn" class="comparison-start-btn">[정책 비교하기]</button>
+                    </div>
+                <nav id="saved-policies-list"></nav>
+            </div>
+
+            <div id="comparison-action-footer" class="comparison-footer" style="display: none;">
+                <button id="execute-comparison-btn" disabled>선택한 정책 비교하기</button>
+                <button id="cancel-comparison-btn">취소</button>
+            </div>
+            </aside>
+
+        <main class="chat-area">
+            <div id="chat-box" class="chat-box">
+            </div>
+
+            <div id="region-selector" class="region-selector">
+                <label for="region-dropdown">관심 지역을 선택해주세요:</label>
+                <select id="region-dropdown">
+                    <option value="전국">전국</option>
+                    <option value="서울">서울</option>
+                    <option value="부산">부산</option>
+                    <option value="대구">대구</option>
+                    <option value="인천">인천</option>
+                    <option value="광주">광주</option>
+                    <option value="대전">대전</option>
+                    <option value="울산">울산</option>
+                    <option value="세종">세종</option>
+                    <option value="경기">경기</option>
+                    <option value="강원">강원</option>
+                    <option value="충북">충북</option>
+                    <option value="충남">충남</option>
+                    <option value="전북">전북</option>
+                    <option value="전남">전남</option>
+                    <option value="경북">경북</option>
+                    <option value="경남">경남</option>
+                    <option value="제주">제주</option>
+                </select>
+            </div>
+
+            <div class="chat-input-area">
+                <form id="chat-form" class="chat-form">
+                    <textarea id="user-input" placeholder="청년 정책에 대해 무엇이든 물어보세요..." required></textarea>
+                    <button type="submit" id="send-btn" aria-label="메시지 보내기">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <div id="policy-popup" class="popup-overlay" style="display: none;">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h2 id="popup-title">정책 상세 정보</h2>
+                <div>
+                    <button id="apply-policy-btn" class="popup-apply-btn">신청하기</button>
+                    <button id="delete-policy-btn" class="popup-delete-btn">관심 없어요</button>
+                    <button id="save-policy-btn" class="popup-save-btn">정책 저장하기</button>
+                    <button id="popup-close-btn" class="popup-close-btn">&times;</button>
+                </div>
+            </div>
+            <div class="popup-body">
+                <div class="policy-details-view">
+                    <h3><i class="fas fa-robot"></i> AI 요약</h3>
+                    <p id="popup-summary"></p>
+                    <hr>
+                    <h3><i class="fas fa-file-alt"></i> 정책 상세 내용</h3>
+                    <div id="popup-details" class="markdown-content"></div>
+                    <hr>
+                    <div class="popup-chatbot">
+                        <h4><i class="fas fa-comments"></i> 이 정책에 대해 더 질문하기</h4>
+                        <div class="popup-chat-messages">
+                            <div class="bot-message"><p>이 정책에 대해 궁금한 점을 질문해주세요. 예를 들어, "신청 자격이 어떻게 되나요?"</p></div>
+                        </div>
+                        <form class="popup-chat-form">
+                            <input type="text" placeholder="상세 질문 입력..." class="popup-chat-input">
+                            <button type="submit">전송</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="application-support-view" style="display: none;">
+                    <button class="back-to-details-btn"><i class="fas fa-arrow-left"></i> 상세 정보로 돌아가기</button>
+                    <h3><i class="fas fa-rocket"></i> 정책 신청 지원</h3>
+                    
+                    <div class="application-section">
+                        <h4>신청 방법</h4>
+                        <div id="application-method-content" class="markdown-content" style="background-color: var(--primary-bg); padding: 1rem;">
+                            </div>
+                    </div>
+                    <div class="application-section">
+                        <h4>필요 서류 목록</h4>
+                        <ul id="required-documents-list">
+                            </ul>
+                        <a id="application-link" href="#" target="_blank" class="link-button" style="display: none; margin-top: 1rem;">
+                            공식 사이트에서 신청하기 <i class="fas fa-external-link-alt"></i>
+                        </a>
+                        </div>
+                    <div class="application-section popup-chatbot">
+                        <h4><i class="fas fa-comments"></i> 신청 과정 질문하기</h4>
+                        <div id="application-chat-messages" class="popup-chat-messages">
+                            <div class="bot-message"><p>신청 서류나 작성 방법에 대해 궁금한 점을 물어보세요!</p></div>
+                        </div>
+                        <form id="application-chat-form" class="popup-chat-form">
+                            <input type="text" id="application-chat-input" placeholder="예: 사업계획서 팁 알려줘" class="popup-chat-input">
+                            <button type="submit">전송</button>
+                        </form>
+                    </div>
+                </div>
+                </div>
+        </div>
+    </div>
+    
+    <div id="comparison-popup" class="popup-overlay" style="display: none;">
+        <div class="popup-content comparison-content">
+            <div class="popup-header">
+                <h2>정책 비교 결과</h2>
+                <button id="comparison-close-btn" class="popup-close-btn">&times;</button>
+            </div>
+            <div class="popup-body">
+                <div id="comparison-table-container">
+                    </div>
+                <hr>
+                <h3><i class="fas fa-lightbulb"></i> AI 총평</h3>
+                <div id="ai-commentary" class="ai-commentary-box">
+                    <p class="loading-indicator"><i class="fas fa-spinner fa-spin"></i> AI가 정책들을 비교하며 총평을 생성하고 있습니다...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="all-policies-view" class="all-policies-overlay" style="display: none;">
+        <div class="all-policies-header">
+            <button id="all-policies-back-btn" style="display: none;"><i class="fas fa-arrow-left"></i> 뒤로 가기</button>
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="policy-search-input" placeholder="정책을 검색하세요...">
+            </div>
+            <button id="all-policies-close-btn" class="popup-close-btn">&times;</button>
+        </div>
+        <div id="all-policies-grid" class="all-policies-grid">
+            </div>
+        <div id="all-policies-pagination" class="pagination">
+            </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
